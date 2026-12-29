@@ -1,0 +1,29 @@
+name: Prévisions
+on:
+  schedule:
+    # la NOAA publie une prévision toutes les 6 h ; elle est complète environ 4 h 30 après
+    - cron: "23 5,11,17,23 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: meteo
+jobs:
+  meteo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python test_surf.py
+      - run: python meteo.py meteo.json
+      - name: Garder la prévision
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add meteo.json
+          git diff --cached --quiet || { git commit -m "Prévision du $(date -u +'%d/%m/%Y %Hh') UTC"; git push; }
