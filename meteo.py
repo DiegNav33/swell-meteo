@@ -16,7 +16,7 @@ import eccodes as ec
 import numpy as np
 
 from spots import SPOTS
-from surf import bearing, breaking, cover, distance, onshore
+from surf import bearing, breaking, cover, distance, onshore, whole
 
 BASE = "https://noaa-gfs-bdp-pds.s3.amazonaws.com"
 STEP, LAST = 3, 120
@@ -122,7 +122,7 @@ def main(path, last=LAST):
             if f == 0:
                 cells[name] = (90 - j / 4, (i / 4 + 180) % 360 - 180, float(w["HTSGW"][j, i]))
             trains = [tuple(float(w[n + str(k)][j, i]) for n in ("SWELL", "SWPER", "SWDIR")) for k in range(4)]
-            h, t, way = breaking(trains, lo, hi, gain)
+            h, t, way = breaking(whole(trains, float(w["HTSGW"][j, i])), lo, hi, gain)
             y, x = round((90 - lat) * 4), round((lon % 360) * 4) % 1440
             u, v = float(a["U"][y, x]), float(a["V"][y, x])
             speed, frm = math.hypot(u, v) * 3.6, math.degrees(math.atan2(-u, -v)) % 360

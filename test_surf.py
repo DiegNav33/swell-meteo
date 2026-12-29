@@ -2,7 +2,7 @@ import math
 import unittest
 
 from spots import SPOTS
-from surf import away, breaking, cover, onshore
+from surf import away, breaking, cover, onshore, whole
 
 
 class Surf(unittest.TestCase):
@@ -25,6 +25,13 @@ class Surf(unittest.TestCase):
 
     def test_mer_plate_et_valeurs_absentes(self):
         self.assertEqual(breaking([(0, 0, 0), (float("nan"),) * 3], 0, 90, 1), (0, 8.0, None))
+
+    def test_une_houle_donnee_deux_fois(self):
+        # Hossegor, prévision du 29 décembre 2026 à 78 h
+        once = breaking([(4.1, 13.5, 291)], 240, 330, 1)[0]
+        twice = breaking(whole([(4.3, 13.5, 291), (3.9, 13.6, 295), (float("nan"),) * 3], 4.1), 240, 330, 1)[0]
+        self.assertAlmostEqual(once, twice, 1)
+        self.assertEqual(whole([(1, 9, 0)], 2), [(1, 9, 0)])
 
     def test_vent(self):
         self.assertAlmostEqual(onshore(20, 280, 280), 20)

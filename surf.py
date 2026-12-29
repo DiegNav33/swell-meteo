@@ -38,6 +38,17 @@ def breaking(trains, lo, hi, gain):
     return FACE * 0.39 * G ** 0.2 * flux ** 0.4, period, way
 
 
+def whole(trains, total):
+    """Les trains, ramenés à la hauteur totale de la mer.
+
+    Quand une houle change de rang, elle se trouve deux fois dans les données : sans cela, elle compterait double.
+    """
+    trains = [t for t in trains if all(map(math.isfinite, t))]
+    both = math.sqrt(sum(t[0] ** 2 for t in trains))
+    k = min(1.0, total / both) if both > 0 and math.isfinite(total) else 1.0
+    return [(h * k, t, d) for h, t, d in trains]
+
+
 def onshore(speed, frm, sea):
     """Vent en km/h : positif s'il vient de la mer, négatif s'il vient de terre. Un vent de côté gêne un peu."""
     a = math.radians(frm - sea)
