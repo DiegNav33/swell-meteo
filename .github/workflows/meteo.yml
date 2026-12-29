@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: meteo
 jobs:
@@ -27,3 +28,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add meteo.json
           git diff --cached --quiet || { git commit -m "Prévision du $(date -u +'%d/%m/%Y %Hh') UTC"; git push; }
+      - name: Rester actif
+        # GitHub arrête un programme planifié après 60 jours sans activité : le réactiver remet le compte à zéro
+        run: gh workflow enable meteo.yml -R "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
